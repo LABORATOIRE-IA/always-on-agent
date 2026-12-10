@@ -426,7 +426,6 @@ document.addEventListener("click",e=>{
  if(t.closest("#fsBtn")){menu(false);toggleFs();return}
  if(t.closest("#enterFs")){$("#splash").hidden=true;goFs();return}
  if(t.closest("#enterWin")){$("#splash").hidden=true;return}
- if(t.closest("#overview")||t.closest("#recenter"))menu(false);
  if(t.closest("[data-ask-m]")){openChat(cur);return}
  if(t.closest("#askTop")){openChat(null);return}
  if(t.closest("#reset")){S=fresh();save();closeAll();if(window.scene3d)window.scene3d.clear();render();tick();toast("Nouvelle partie","Le compte à rebours repart de 25:00");return}
@@ -470,7 +469,7 @@ async function ask(text){
  finally{$("#send").disabled=false}
 }
 window.GAME={state:()=>S,M,B,onBuilding,beamOn,toastSafe:(a,b)=>toast(a,b),isDone:b=>{const m=M.find(x=>x.b===b);return !!(m&&S.done[m.id])},isOpen:()=>!!document.querySelector(".drawer.on")};
-const ctlMenu=document.querySelector(".ctl");ctlMenu.id="ctlMenu";ctlMenu.setAttribute("role","menu");document.body.appendChild(ctlMenu);ctlMenu.append($("#manBtn"),$("#fsBtn"));
+const ctlMenu=document.createElement("div");ctlMenu.id="ctlMenu";ctlMenu.setAttribute("role","menu");document.body.appendChild(ctlMenu);ctlMenu.append($("#manBtn"),$("#fsBtn"));
 function menu(on){const b=$("#moreBtn");if(on){const r=b.getBoundingClientRect();ctlMenu.style.top=(r.bottom+8)+"px";ctlMenu.style.right=Math.max(10,innerWidth-r.right)+"px"}ctlMenu.classList.toggle("open",on);b.setAttribute("aria-expanded",on)}
 addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});addEventListener("scroll",()=>menu(false),{passive:true});addEventListener("resize",()=>menu(false));
 const fsEl=document.documentElement,fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
