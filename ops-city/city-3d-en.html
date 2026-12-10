@@ -44,6 +44,24 @@ button,input,textarea{font:inherit;color:inherit}:focus-visible{outline:3px soli
 .clock.hot{color:#fff;background:#c0352b}.clock.win{color:var(--ok)}
 .hudbtns{display:flex;gap:8px}
 .nocop #askTop,.nocop [data-ask-m]{display:none}
+html,body{height:100%;overflow:hidden}
+.hud{position:fixed!important;left:0;right:0;top:0}
+#main{max-width:none;padding:0}.stage{margin:0}
+.world{position:fixed!important;inset:0;height:auto!important;border-radius:0!important;margin:0!important;box-shadow:none!important}
+.intro{position:fixed;left:max(3vw,14px);top:calc(var(--hud,76px) + 14px);z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-width:min(440px,60vw)}
+.intro p{display:none}.intro h1{font-size:clamp(22px,2.6vw,38px)!important;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.isnight .intro h1{color:#ede9e0;text-shadow:none}
+.intro .lb{background:rgba(255,255,255,.75);padding:5px 10px;border-radius:999px;display:inline-block;margin-bottom:6px}
+.intro .btn{pointer-events:auto}
+.ctl{top:calc(var(--hud,76px) + 14px)!important}
+.legend{position:fixed;right:16px;bottom:14px;z-index:6;margin:0!important;background:rgba(255,255,255,.78);padding:8px 14px;border-radius:999px;backdrop-filter:blur(6px);color:#43505a!important;font-size:12px!important}
+.log{display:flex!important;flex-direction:column;gap:16px;margin:0!important}
+body>footer{display:none}
+#fsBtn{padding:0 14px}#fsBtn[hidden]{display:none}
+.splash{position:fixed;inset:0;z-index:90;display:grid;place-items:center;text-align:center;background:radial-gradient(60rem 40rem at 80% 0,rgba(223,90,141,.25),transparent 60%),radial-gradient(60rem 40rem at 10% 100%,rgba(70,86,167,.3),transparent 60%),#1b242c;color:#ede9e0;padding:24px}
+.splash[hidden]{display:none}.splash h1{font-size:clamp(64px,12vw,170px);margin:10px 0 6px}.splash p{margin:0 0 26px;color:#cfccc4;font-size:18px}
+.splash .lb{color:#cfccc4}.splash .btn{min-height:56px;padding:0 30px;font-size:15px}.splash .reset{display:block;margin:10px auto 0;color:#a5adb3}
+@media(max-width:900px){.legend{display:none!important}.intro .lb{display:none}.ctl{top:auto!important;bottom:12px;left:10px;right:10px!important;justify-content:center!important}.hint{display:none}.intro{max-width:90vw}.vbar{bottom:110px}}
 @media(max-width:980px){.hud{position:static}.meter{width:110px}.clock .lb{display:none}}
 @media(max-width:560px){.brand b{font-size:20px}.hudbtns{width:100%}.hudbtns .btn{flex:1}}
 </style>
@@ -52,7 +70,7 @@ button,input,textarea{font:inherit;color:inherit}:focus-visible{outline:3px soli
 <div class="lvl"><div class="badge" id="lvN">1</div><div class="meter xp"><div class="lb" id="lvT">On-call intern</div><div class="tr"><i id="xpB" style="width:0"></i></div><div class="lb" style="font-size:11px" id="xpT">0 / 400 XP</div></div></div>
 <div class="meter hp"><div class="lb">IT health <span id="hpT">38</span>%</div><div class="tr"><i id="hpB" style="width:38%"></i></div></div>
 <div class="clock" id="clock" title="Acme's CTO calls the CSM in 25 minutes (PROD-4487)"><span class="lb" style="color:inherit">Acme CTO call</span><span id="clk">25:00</span></div>
-<div class="hudbtns"><button class="btn" type="button" id="manBtn">Guide</button><button class="btn pri" type="button" id="askTop">Claude copilot</button></div>
+<div class="hudbtns"><button class="btn" type="button" id="logBtn">Log</button><button class="btn" type="button" id="manBtn">Guide</button><button class="btn pri" type="button" id="askTop">Claude copilot</button><button class="btn" type="button" id="fsBtn" aria-pressed="false" title="Full screen" aria-label="Full screen"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </div></header>
 
 <style>
@@ -129,10 +147,11 @@ button,input,textarea{font:inherit;color:inherit}:focus-visible{outline:3px soli
 .bg.off{opacity:.42;filter:grayscale(1)}.bg b{display:block;font:700 11px var(--m);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
 .reset{margin-top:14px;font-size:13px;color:var(--mu);background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px}
 </style>
-<section class="wrap log">
+<aside class="drawer" id="logd" aria-hidden="true" aria-label="Mission log and badges"><div class="dh"><div><div class="lb">Synthetic, fictional data</div><h2>Mission log and badges</h2></div><button class="x" type="button" data-close aria-label="Close">×</button></div><div class="db log">
 <div class="card qlog"><h2>Mission log</h2><div id="qlog"></div></div>
 <div class="card bdg"><h2>Badges</h2><div class="bgrid" id="badges"></div><button class="reset" type="button" id="reset">Restart from scratch</button></div>
-</section>
+</div></aside>
+<div class="splash" id="splash" hidden><div><div class="lb">Lab IA · onepoint</div><h1>Ops City</h1><p>Seven missions are waiting. The city opens in full screen.</p><button class="btn pri" type="button" id="enterFs">Enter the city</button><button class="reset" type="button" id="enterWin">Stay windowed</button></div></div>
 
 <style>
 .scrim{position:fixed;inset:0;background:rgba(27,36,44,.32);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}.scrim.on{opacity:1;pointer-events:auto}
@@ -409,6 +428,10 @@ document.addEventListener("click",e=>{
  if(t.closest("[data-next]")||t.closest("#nextBtn")){const n=nextOpen();n?openMission(n):closeAll();return}
  if(t.closest("[data-close]")||t.id==="scrim"){closeAll();return}
  if(t.closest("#manBtn")||t.closest("[data-man]")){manual();return}
+ if(t.closest("#logBtn")){openDrawer("#logd");return}
+ if(t.closest("#fsBtn")){toggleFs();return}
+ if(t.closest("#enterFs")){$("#splash").hidden=true;goFs();return}
+ if(t.closest("#enterWin")){$("#splash").hidden=true;return}
  if(t.closest("[data-ask-m]")){openChat(cur);return}
  if(t.closest("#askTop")){openChat(null);return}
  if(t.closest("#reset")){S=fresh();save();closeAll();if(window.scene3d)window.scene3d.clear();render();tick();toast("New game","The countdown restarts at 25:00");return}
@@ -421,7 +444,13 @@ function tick(){const left=Math.max(0,25*60e3-(Date.now()-S.t0)),c=$("#clock");
 setInterval(tick,1000);
 
 const msgs=$("#msgs"),q=$("#q"),sugg=$("#sugg");let sample=null,ready=false,hist=[],ctrl=null,focus=null;
-(window.claude&&window.claude.use?Promise.resolve(window.claude.use("sample")):Promise.resolve(null)).then(s=>{sample=s;ready=true;if(!s)document.body.classList.add("nocop")}).catch(()=>{ready=true;document.body.classList.add("nocop")});
+const COP_API=document.documentElement.dataset.copilot||"";
+async function apiSample(messages,o){const r=await fetch(COP_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages}),signal:o&&o.signal});
+ if(!r.ok||!r.body){const e=new Error("api");e.code=r.status===429?"rate_limited":r.status===503?"off":"api";throw e}
+ const rd=r.body.getReader(),dec=new TextDecoder();let text="";for(;;){const{done,value}=await rd.read();if(done)break;text+=dec.decode(value,{stream:true});o&&o.onText&&o.onText({text})}
+ if(!text.trim()){const e=new Error("empty");e.code="api";throw e}return{text}}
+const noCop=()=>{if(COP_API){sample=apiSample}else document.body.classList.add("nocop")};
+(window.claude&&window.claude.use?Promise.resolve(window.claude.use("sample")):Promise.resolve(null)).then(s=>{sample=s;if(!s)noCop();ready=true}).catch(()=>{noCop();ready=true});
 function strip(s){const d=document.createElement("div");d.innerHTML=s;return d.textContent}
 function setCtx(){const m=byId(focus);$("#chatCtx").textContent=m?"Context: "+m.ref+" · "+m.title:"Context: the whole 9 December triage";
  const base=m?(m.kind==="ct"?["What is the concrete risk if we do nothing?","Draft an email to open the renegotiation","Which clauses should we negotiate first?"]:m.id==="prod-4487"?["Write what the CSM tells Acme's CTO in 3 sentences","How could this flag be turned on with a P0 open?","How long until things are back to normal?"]:["Explain this diagnosis to a non-technical person","What could prove this diagnosis wrong?","What should I ask the team first?"]):["What should I do first, and why?","Explain the link between PROD-4521 and PROD-4487","Which contract carries the biggest legal risk?","Prepare 3 key messages for an executive committee"];
@@ -442,10 +471,18 @@ async function ask(text){
  const messages=hist.length?[{role:"user",content:sys+"\n\nFirst question: "+hist[0].content},...hist.slice(1),{role:"user",content:text}]:[{role:"user",content:sys+"\n\nQuestion: "+text}];
  const out=bubble("a","…");$("#send").disabled=true;ctrl&&ctrl.abort();ctrl=new AbortController();
  try{const r=await sample(messages,{cache:false,signal:ctrl.signal,onText:({text})=>{out.textContent=text;msgs.scrollTop=msgs.scrollHeight}});out.textContent=r.text;hist.push({role:"user",content:text},{role:"assistant",content:r.text})}
- catch(err){if(err&&err.name==="AbortError")return;out.className="msg e";out.textContent=err&&err.code==="rate_limited"?"Too many questions in a row. Wait a minute.":err&&err.code==="not_granted"?"Access to Claude was refused for this page.":"Claude could not answer. Try again."}
+ catch(err){if(err&&err.name==="AbortError")return;out.className="msg e";out.textContent=err&&err.code==="off"?"The copilot is not set up on this site.":err&&err.code==="api"?"The copilot is not answering right now. Try again in a moment.":err&&err.code==="rate_limited"?"Too many questions in a row. Wait a minute.":err&&err.code==="not_granted"?"Access to Claude was refused for this page.":"Claude could not answer. Try again."}
  finally{$("#send").disabled=false}
 }
 window.GAME={state:()=>S,M,B,onBuilding,beamOn,toastSafe:(a,b)=>toast(a,b),isDone:b=>{const m=M.find(x=>x.b===b);return !!(m&&S.done[m.id])},isOpen:()=>!!document.querySelector(".drawer.on")};
+const fsEl=document.documentElement,fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function goFs(){try{const r=(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen);if(r){const p=r.call(fsEl);if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+function toggleFs(){if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFs()}
+function fsSync(){const b=$("#fsBtn"),on=fsOn();b.setAttribute("aria-pressed",on);b.title=on?"Exit full screen":"Full screen";b.setAttribute("aria-label",b.title)}
+document.addEventListener("fullscreenchange",fsSync);document.addEventListener("webkitfullscreenchange",fsSync);
+if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))$("#fsBtn").hidden=true;
+else if(new URLSearchParams(location.search).get("fs")==="1"&&!fsOn())$("#splash").hidden=false;
+const hudH=()=>document.documentElement.style.setProperty("--hud",document.querySelector(".hud").offsetHeight+"px");new ResizeObserver(hudH).observe(document.querySelector(".hud"));hudH();
 render();tick();
 }
 </script>
@@ -899,7 +936,7 @@ renderer.domElement.addEventListener("pointerdown",e=>{downAt=[e.clientX,e.clien
 renderer.domElement.addEventListener("pointerup",e=>{if(!downAt)return;const moved=Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1]);downAt=null;if(moved>6)return;const k=pick(e);if(k)GM.onBuilding(k)});
 
 const nightBtn=document.getElementById("night"),spinBtn=document.getElementById("spin");let night=false;
-function setNight(n){night=n;nightBtn.setAttribute("aria-pressed",n);world.classList.toggle("night",n);
+function setNight(n){document.body.classList.toggle('isnight',n);night=n;nightBtn.setAttribute("aria-pressed",n);world.classList.toggle("night",n);
  hemi.intensity=n?.28:1.1;hemi.color.set(n?0x8fa6d8:0xfff6ea);sun.intensity=n?.25:2.3;sun.color.set(n?0x9fb4ff:0xfff1dc);moonFill.intensity=n?.6:0;
  winMats.forEach(m=>m.emissiveIntensity=n?(m.transparent?.6:1.3):.05);bulbMat.emissiveIntensity=n?3:.2;
  water.material.color.set(n?"#1d2f42":"#8fb4c9");lake.material.color.set(n?"#1d2f42":"#7fb3cf");renderer.toneMappingExposure=n?1.25:1.05;try{localStorage.setItem("opsgame.en.night",n?"1":"0")}catch(e){}}
